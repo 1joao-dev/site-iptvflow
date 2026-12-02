@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bot, Clock3, Headphones, ShieldQuestion } from "lucide-react";
+import { Bot, Clock3, Headphones, MessageCircle, ShieldQuestion } from "lucide-react";
 import SupportForm from "@/components/support-form";
 import WhatsAppLink from "@/components/whatsapp-link";
 const faqs = [
