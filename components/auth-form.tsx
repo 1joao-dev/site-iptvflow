@@ -1,12 +1,12 @@
 "use client";
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 type Mode = "login" | "signup" | "admin";
 export default function AuthForm({ mode }: { mode: Mode }) {
-  const router = useRouter(); const searchParams = useSearchParams();
+  const router = useRouter();
   const isSignup = mode === "signup"; const isAdmin = mode === "admin";
   const [name,setName] = useState(""); const [email,setEmail] = useState(""); const [password,setPassword] = useState("");
   const [show,setShow] = useState(false); const [loading,setLoading] = useState(false); const [message,setMessage] = useState(""); const [error,setError] = useState("");
@@ -29,7 +29,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       const admin = role?.role === "admin";
       if (isAdmin && !admin) { await supabase.auth.signOut(); throw new Error("Esta conta não possui permissão administrativa."); }
       if (!isAdmin && admin) router.replace("/admin");
-      else { const requested = searchParams.get("next"); router.replace(requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/minha-conta"); }
+      else { const requested = new URLSearchParams(window.location.search).get("next"); router.replace(requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/minha-conta"); }
       router.refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Ocorreu um erro. Tente novamente."); }
     finally { setLoading(false); }
