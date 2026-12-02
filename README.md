@@ -1,46 +1,37 @@
 # IPTV FLOW — Plataforma comercial
 
-Site multi-página Next.js para planos, contas individuais, checkout, área do cliente, painel administrativo e suporte.
+Plataforma multi-página Next.js com cadastro, login, área do cliente, painel administrativo, checkout e suporte.
 
 ## Funcionalidades
-- Next.js 15 + React 19 + TypeScript + Framer Motion.
 - Cadastro, login, confirmação de e-mail e recuperação de senha via Supabase Auth.
-- Área do cliente com perfil, pedidos, planos e vencimentos.
-- Painel administrativo protegido por papel no banco de dados.
+- Perfis e papéis customer/admin separados e protegidos por RLS.
+- Área do cliente com histórico de pedidos, planos e vencimentos.
+- Painel administrativo com clientes, pedidos, ativações e chamados.
 - Planos: 24 horas, 7 dias, 30 dias, 90 dias, 1 ano e vitalício.
-- Stripe Checkout e webhook assinado.
-- Supabase para perfis, funções, pedidos, assinaturas e chamados.
-- Resend opcional para notificações de e-mail.
+- Stripe Checkout com webhook assinado.
+- Supabase e Resend para persistência e notificações.
 
 ## Banco e autenticação
-1. Restaure/ative o projeto Supabase destinado exclusivamente ao IPTV FLOW.
+1. Ative o projeto Supabase dedicado ao IPTV FLOW.
 2. Execute `supabase/schema.sql` no SQL Editor.
 3. Configure no Vercel `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
-4. Configure os URLs de redirecionamento do Supabase Auth para o domínio de produção e os previews necessários.
-5. Crie sua conta em `/cadastro`, confirme o e-mail e execute `supabase/SETUP_ADMIN.sql` substituindo o e-mail pelo seu.
+4. Configure os URLs de redirecionamento do Supabase Auth para o domínio de produção.
+5. Crie sua conta em `/cadastro`, confirme o e-mail e execute `supabase/SETUP_ADMIN.sql` substituindo o e-mail.
 6. Acesse `/admin/login`. Clientes usam `/login` e `/cadastro`.
 
-As senhas são armazenadas e validadas pelo Supabase Auth; o site nunca grava senhas em tabelas próprias. O papel admin é mantido em `user_roles`, não em metadados editáveis pelo cliente. RLS impede que clientes leiam compras e dados de outros usuários.
+As senhas ficam exclusivamente no Supabase Auth. As tabelas do site usam prefixo `flow_` para não colidir com outras tabelas do projeto IPTV. O papel admin é controlado no banco, não por metadados editáveis pelo usuário. RLS limita cada cliente aos próprios registros.
 
 ## Checkout e assinaturas
-1. Crie no Stripe um preço para cada período: 24h, 7d, 30d, 90d, 365d e vitalício.
-2. Configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e os seis `STRIPE_PRICE_*`.
-3. Cadastre `https://SEU-DOMINIO/api/webhook` no Stripe para `checkout.session.completed` e `checkout.session.async_payment_succeeded`.
-4. O checkout exige login e vincula a sessão ao ID autenticado do cliente.
-5. O webhook grava o pedido e cria a assinatura como `pending_activation`. O administrador ativa a assinatura no painel; a data de vencimento começa no momento da ativação. Vitalício não recebe data de vencimento.
+Crie um preço Stripe para cada período e configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e os seis `STRIPE_PRICE_*`. Cadastre `https://SEU-DOMINIO/api/webhook` para `checkout.session.completed` e `checkout.session.async_payment_succeeded`.
 
-A página de retorno do checkout não comprova pagamento. A confirmação é feita apenas pelo webhook assinado do Stripe.
+O checkout exige login e associa a sessão ao ID do cliente. O webhook cria pedido e assinatura como `pending_activation`. O administrador ativa o plano; o vencimento começa no momento da ativação. Vitalício não recebe vencimento programado.
 
-## Suporte e e-mail
-Chamados são gravados em `support_tickets` e aparecem no painel admin. Se o cliente estiver logado, o chamado fica associado ao seu ID. Configure Resend para notificações por e-mail.
-
-## Entrega do serviço
-O painel permite ativar a assinatura após validar a entrega. A integração de provisionamento automático depende da API documentada do provedor autorizado; nenhuma API de terceiros foi presumida.
+## Suporte e entrega
+Chamados são gravados em `flow_support_tickets`. Se o cliente estiver logado, o chamado é associado ao seu ID. Configure Resend para notificações. A integração de provisionamento automático depende da API documentada do provedor autorizado.
 
 ## Segurança e publicação
 - Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` em variáveis `NEXT_PUBLIC_*`.
-- O primeiro admin é promovido manualmente por SQL após cadastro e confirmação de e-mail.
+- O primeiro admin é promovido manualmente por SQL após cadastro e confirmação do e-mail.
 - Configure SMTP confiável para confirmação e recuperação de senha.
-- Defina preços, política de cancelamento, prazos, compatibilidade e atendimento.
-- Disponibilize somente conteúdos e serviços que a operação tenha autorização para distribuir.
-- Rode `npm run build` e teste cadastro, login, RLS, checkout e webhook em modo de teste antes de ativar cobranças reais.
+- Defina preços, política de cancelamento, prazos e compatibilidade antes das vendas.
+- Disponibilize somente conteúdos e serviços que a operação esteja autorizada a distribuir.
