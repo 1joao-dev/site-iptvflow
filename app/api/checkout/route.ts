@@ -8,8 +8,11 @@ export async function POST(request: NextRequest) {
     if (!plan) return NextResponse.json({ error: "Plano inválido." }, { status: 400 });
     const priceId = process.env[`STRIPE_PRICE_${plan.id.toUpperCase()}`];
     if (!priceId) return NextResponse.json({ error: "Este plano ainda não está liberado para pagamento online. Entre em contato com o suporte." }, { status: 503 });
-    const stripe = getStripe(); const origin = process.env.NEXT_PUBLIC_SITE_URL || request.headers.get("origin");
-    if (!origin) return NextResponse.json({ error: "URL do site não configurada." }, { status: 500 });
+    const stripe = getStripe(); const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (!configuredUrl) return NextResponse.json({ error: "URL pública do site não configurada." }, { status: 500 });
+    let origin: string;
+    try { const parsed = new URL(configuredUrl); if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") throw new Error("A URL de produção precisa usar HTTPS."); origin = parsed.origin; }
+    catch { return NextResponse.json({ error: "URL pública do site inválida. Configure NEXT_PUBLIC_SITE_URL." }, { status: 500 }); }
     const session = await stripe.checkout.sessions.create({
       mode: "payment", line_items: [{ price: priceId, quantity: 1 }], customer_creation: "always",
       billing_address_collection: "auto", allow_promotion_codes: true,
