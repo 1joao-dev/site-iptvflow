@@ -1,12 +1,25 @@
 "use client";
 import { useState } from "react";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
+
 export default function CheckoutButton({ planId, label = "Contratar plano" }: { planId: string; label?: string }) {
-  const [loading, setLoading] = useState(false); const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   async function checkout() {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId }) });
+      const supabase = getSupabaseBrowserClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.assign(`/login?next=${encodeURIComponent("/planos")}`);
+        return;
+      }
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+        body: JSON.stringify({ planId }),
+      });
       const data = await response.json();
       if (!response.ok || !data.url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
       window.location.assign(data.url);
