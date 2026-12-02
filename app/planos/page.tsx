@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { ArrowRight, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { plans } from "@/lib/plans";
+import CheckoutButton from "@/components/checkout-button";
+export default function PlansPage() {
+  return <>
+    <section className="page-hero"><div className="container"><div className="eyebrow"><span className="eyebrow-dot"/> PLANOS IPTV FLOW</div><h1>Escolha seu <span className="gradient-text">próximo nível.</span></h1><p className="lead">Compare os períodos, confira as condições e escolha a opção ideal para você. A contratação acontece em ambiente seguro.</p></div></section>
+    <section className="section-tight" style={{ paddingTop: 12 }}><div className="container"><div className="grid-3">{plans.map((plan) => <article className={plan.featured ? "card plan-card featured" : "card plan-card"} key={plan.id}>
+      {plan.featured && <span className="plan-badge">MAIS ESCOLHIDO</span>}<div className="pill"><Sparkles size={12}/> {plan.duration}</div><h2 style={{ fontSize: 25, letterSpacing: "-.04em", margin: "22px 0 8px" }}>{plan.name}</h2><p className="muted" style={{ minHeight: 58, fontSize: 12, lineHeight: 1.7 }}>{plan.description}</p><div className="price" style={{ marginTop: 24 }}>{plan.priceLabel}</div><p style={{ color: "#71839b", fontSize: 10, marginTop: 7 }}>Preço e disponibilidade confirmados no atendimento</p><div className="rule" style={{ margin: "24px 0" }}/><div style={{ color: "#e2edf8", fontSize: 11, fontWeight: 850, letterSpacing: ".08em" }}>O QUE ESTÁ INCLUÍDO</div><ul className="check-list">{plan.features.map((feature) => <li key={feature}><Check size={15}/>{feature}</li>)}</ul><CheckoutButton planId={plan.id}/><p style={{ textAlign: "center", color: "#687b92", fontSize: 10, marginTop: 12 }}>Pagamento processado com segurança</p>
+    </article>)}</div><div className="notice" style={{ marginTop: 24 }}><ShieldCheck size={15} style={{ display: "inline", verticalAlign: "middle", marginRight: 7 }}/> Os planos exibidos são modelos iniciais. Valores, disponibilidade, conteúdo, dispositivos suportados e condições finais precisam ser configurados e confirmados pela operação antes de publicar as vendas.</div></div></section>
+    <section className="section-tight"><div className="container" style={{ textAlign: "center" }}><h2 className="section-title" style={{ fontSize: 28 }}>Ainda tem dúvidas?</h2><p className="muted" style={{ fontSize: 13 }}>Nossa central pode ajudar você a escolher antes de contratar.</p><Link href="/suporte" className="btn btn-secondary" style={{ marginTop: 12 }}>Falar com suporte <ArrowRight size={16}/></Link></div></section>
+  </>;
+}

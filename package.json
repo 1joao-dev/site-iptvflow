@@ -2,19 +2,15 @@
   "name": "iptv-flow-site",
   "version": "1.0.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "lint": "next lint" },
   "dependencies": {
-    "@stripe/stripe-js": "^7.5.0",
+    "@supabase/supabase-js": "^2.50.0",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.468.0",
     "next": "^15.3.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "resend": "^4.6.0",
     "stripe": "^18.2.1"
   },
   "devDependencies": {
